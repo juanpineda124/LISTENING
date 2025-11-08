@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LISTENING GAP FILL</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            padding: 30px;
+            background: #f7f8fa;
+            color: #111
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06)
+        }
+
+        p {
+            font-size: 18px;
+        }
+
+        .blank-input {
+            display: inline-block;
+            vertical-align: middle;
+            border: none;
+            border-bottom: 2px solid #222;
+            padding: 2px 6px;
+            margin: 0 4px;
+            font-size: inherit;
+            background: transparent
+        }
+
+        .blank-input:focus {
+            outline: none;
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08)
+        }
+
+        .controls {
+            margin-top: 18px;
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 0;
+            cursor: pointer
+        }
+
+        .btn.check {
+            background: #28a745;
+            color: white
+        }
+
+        .btn.clear {
+            background: #dc3545;
+            color: white
+        }
+
+        table {
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border: 1px solid #b03a3a;
+            padding: 6px 10px;
+        }
+
+        th {
+            background: #f8d7da;
+            color: #b03a3a;
+        }
+
+        td {
+            color: #b03a3a;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>LISTENING GAP FILL</h2>
+
+        <p>
+            Transportation hasn’t really
+            <input class="blank-input" id="w1" maxlength="20" placeholder="________" />
+            a lot in the past 100 years. When you think about changes in other
+            <input class="blank-input" id="w2" maxlength="20" placeholder="________" />
+            of our life, transportation is pretty much
+            <input class="blank-input" id="w3" maxlength="20" placeholder="________" />
+            as it was years ago. OK, cars, trains and airplanes are faster, but they’re not so different than they were
+            50 years ago. Take airplanes, for example. I think air
+            <input class="blank-input" id="w4" maxlength="20" placeholder="________" />
+            has got worse. Fifty years ago, people flew and were given great service. Today, you are like sardines in a
+            <input class="blank-input" id="w5" maxlength="20" placeholder="________" />
+            . And look at cars. The cars from fifty years ago look nicer than today’s ones. They still had four wheels,
+            used
+            <input class="blank-input" id="w6" maxlength="20" placeholder="________" />
+            and had a steering wheel. I think transportation will really only change when it becomes more personal. I’m
+            waiting for my own
+            <input class="blank-input" id="w7" maxlength="30" placeholder="________" />
+            pack of mini-copter.
+        </p>
+
+        <div class="controls">
+            <div>
+                <div class="audio-wrap"> <audio id="player" controls>
+                        <source src="audio/transport.mp3" type="audio/mpeg" /> Tu navegador no soporta audio.
+                    </audio> </div>
+
+                <div class="controls">
+                    <button class="btn check" id="checkBtn">Check Answers</button>
+                    <button class="btn clear" id="clearBtn">Clear</button>
+                </div>
+
+                <hr style="margin-top:18px" />
+                <p id="result" style="margin-top:20px; font-weight:600"></p>
+                <p class="hint">Hint: Expected words are: travel, jet, changed, petrol, areas, can, the same</p>
+
+                <!-- Tabla de errores debajo de los botones -->
+                <div id="errorTable"></div>
+                <script>
+                    const answers = ['changed', 'areas', 'the same', 'travel', 'can', 'petrol', 'jet'];
+
+                    document.getElementById('checkBtn').onclick = function () {
+                        let correct = 0;
+                        let wrong = [];
+
+                        for (let i = 1; i <= 7; i++) {
+                            let user = document.getElementById('w' + i).value.trim().toLowerCase();
+                            let sol = answers[i - 1];
+
+                            if (sol === 'the same') {
+                                let normalized = user.replace(/ +/g, ' ').trim();
+                                if (normalized === 'the same') correct++;
+                                else wrong.push([i, user, sol]);
+                            } else {
+                                if (user === sol) correct++;
+                                else wrong.push([i, user, sol]);
+                            }
+                        }
+
+                        const result = document.getElementById('result');
+                        const errorTable = document.getElementById('errorTable');
+                        errorTable.innerHTML = ''; // Limpia la tabla previa
+
+                        let msg = 'You got ' + correct + ' of ' + answers.length + ' correct.';
+
+                        if (wrong.length > 0) {
+                            msg += '<br><br><b>Errors:</b>';
+                            let table = '<table><tr><th>N°</th><th>Your answer</th><th>Correct answer</th></tr>';
+
+                            wrong.forEach(row => {
+                                table += '<tr>' +
+                                    '<td>' + row[0] + '</td>' +
+                                    '<td>' + (row[1] || '(empty)') + '</td>' +
+                                    '<td>' + row[2] + '</td>' +
+                                    '</tr>';
+                            });
+
+                            table += '</table>';
+                            errorTable.innerHTML = table;
+                            result.style.color = '#b03a3a';
+                        } else {
+                            result.style.color = 'green';
+                        }
+
+                        result.innerHTML = msg;
+
+
+                    };
+
+                    document.getElementById('clearBtn').onclick = function () {
+                        for (let i = 1; i <= 7; i++) document.getElementById('w' + i).value = '';
+                        document.getElementById('result').innerHTML = '';
+                        document.getElementById('errorTable').innerHTML = '';
+                    };
+                </script>
+</body>
+
+</html>
